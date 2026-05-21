@@ -189,6 +189,8 @@ public struct FCPXMLStructuralValidator: Sendable {
 
         // Collections
         "collection-folder", "keyword-collection", "smart-collection", "match",
+        "match-clip", "match-media", "match-ratings", "match-text", "match-property",
+        "match-keyword",
 
         // Text and captions
         "text", "text-style", "text-style-def", "caption",

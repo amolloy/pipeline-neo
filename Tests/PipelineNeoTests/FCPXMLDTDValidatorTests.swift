@@ -14,7 +14,7 @@ import XCTest
 @available(macOS 12.0, *)
 final class FCPXMLDTDValidatorTests: XCTestCase {
 
-    private let factory = FoundationXMLFactory()
+    private let factory = PNXMLDefaultFactory()
     private let dtdValidator = FCPXMLDTDValidator()
     private let structuralValidator = FCPXMLStructuralValidator()
 

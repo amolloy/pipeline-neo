@@ -62,7 +62,7 @@ final class AEXMLSerializationParityTests: XCTestCase {
     // MARK: - Factories
 
     private let aeFactory = AEXMLBackendFactory()
-    private let foundationFactory = FoundationXMLFactory()
+    private let foundationFactory = PNXMLDefaultFactory()
 
     // MARK: - Sample File Names
 

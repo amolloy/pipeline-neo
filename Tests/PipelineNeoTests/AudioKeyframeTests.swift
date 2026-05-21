@@ -134,17 +134,17 @@ final class AudioKeyframeTests: XCTestCase {
     
     func testParseAudioKeyframeFromXML() throws {
         // Create a test XML structure
-        let adjustVolume = FoundationXMLFactory().makeElement(name: "adjust-volume")
-        let param = FoundationXMLFactory().makeElement(name: "param")
+        let adjustVolume = PNXMLDefaultFactory().makeElement(name: "adjust-volume")
+        let param = PNXMLDefaultFactory().makeElement(name: "param")
         param.addAttribute(name: "name", value: "amount")
         
-        let keyframeAnimation = FoundationXMLFactory().makeElement(name: "keyframeAnimation")
+        let keyframeAnimation = PNXMLDefaultFactory().makeElement(name: "keyframeAnimation")
         
-        let keyframe1 = FoundationXMLFactory().makeElement(name: "keyframe")
+        let keyframe1 = PNXMLDefaultFactory().makeElement(name: "keyframe")
         keyframe1.addAttribute(name: "time", value: "6408403/720000s")
         keyframe1.addAttribute(name: "value", value: "-3dB")
         
-        let keyframe2 = FoundationXMLFactory().makeElement(name: "keyframe")
+        let keyframe2 = PNXMLDefaultFactory().makeElement(name: "keyframe")
         keyframe2.addAttribute(name: "time", value: "7497726/720000s")
         keyframe2.addAttribute(name: "value", value: "-37dB")
         
@@ -176,16 +176,16 @@ final class AudioKeyframeTests: XCTestCase {
     
     func testParseAudioKeyframeWithFadeOut() throws {
         // Create a test XML structure with fadeOut
-        let adjustVolume = FoundationXMLFactory().makeElement(name: "adjust-volume")
-        let param = FoundationXMLFactory().makeElement(name: "param")
+        let adjustVolume = PNXMLDefaultFactory().makeElement(name: "adjust-volume")
+        let param = PNXMLDefaultFactory().makeElement(name: "param")
         param.addAttribute(name: "name", value: "amount")
         
-        let fadeOut = FoundationXMLFactory().makeElement(name: "fadeOut")
+        let fadeOut = PNXMLDefaultFactory().makeElement(name: "fadeOut")
         fadeOut.addAttribute(name: "type", value: "easeIn")
         fadeOut.addAttribute(name: "duration", value: "6112587/720000s")
 
-        let keyframeAnimation = FoundationXMLFactory().makeElement(name: "keyframeAnimation")
-        let keyframe = FoundationXMLFactory().makeElement(name: "keyframe")
+        let keyframeAnimation = PNXMLDefaultFactory().makeElement(name: "keyframeAnimation")
+        let keyframe = PNXMLDefaultFactory().makeElement(name: "keyframe")
         keyframe.addAttribute(name: "time", value: "6408403/720000s")
         keyframe.addAttribute(name: "value", value: "-3dB")
         keyframeAnimation.addChild(keyframe)
@@ -213,16 +213,16 @@ final class AudioKeyframeTests: XCTestCase {
     
     func testParseAudioKeyframeWithFadeIn() throws {
         // Create a test XML structure with fadeIn
-        let adjustVolume = FoundationXMLFactory().makeElement(name: "adjust-volume")
-        let param = FoundationXMLFactory().makeElement(name: "param")
+        let adjustVolume = PNXMLDefaultFactory().makeElement(name: "adjust-volume")
+        let param = PNXMLDefaultFactory().makeElement(name: "param")
         param.addAttribute(name: "name", value: "amount")
         
-        let fadeIn = FoundationXMLFactory().makeElement(name: "fadeIn")
+        let fadeIn = PNXMLDefaultFactory().makeElement(name: "fadeIn")
         fadeIn.addAttribute(name: "type", value: "easeOut")
         fadeIn.addAttribute(name: "duration", value: "1000000/24000s")
 
-        let keyframeAnimation = FoundationXMLFactory().makeElement(name: "keyframeAnimation")
-        let keyframe = FoundationXMLFactory().makeElement(name: "keyframe")
+        let keyframeAnimation = PNXMLDefaultFactory().makeElement(name: "keyframeAnimation")
+        let keyframe = PNXMLDefaultFactory().makeElement(name: "keyframe")
         keyframe.addAttribute(name: "time", value: "500000/24000s")
         keyframe.addAttribute(name: "value", value: "0dB")
         keyframeAnimation.addChild(keyframe)

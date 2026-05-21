@@ -81,7 +81,7 @@ final class FilterTests: XCTestCase {
     }
     
     func testFilterParameterFromParamElementWithAuxValue() {
-        let paramElement = FoundationXMLFactory().makeElement(name: "param")
+        let paramElement = PNXMLDefaultFactory().makeElement(name: "param")
         paramElement.addAttribute(name: "name", value: "Gain")
         paramElement.addAttribute(name: "key", value: "gain")
         paramElement.addAttribute(name: "value", value: "0.8")
@@ -280,7 +280,7 @@ final class FilterTests: XCTestCase {
         </clip>
         """
         
-        let xmlDoc = try FoundationXMLFactory().makeDocument(xmlString: xmlString)
+        let xmlDoc = try PNXMLDefaultFactory().makeDocument(xmlString: xmlString)
         guard let clipElement = xmlDoc.rootElement() else {
             XCTFail("Failed to parse XML")
             return
@@ -326,7 +326,7 @@ final class FilterTests: XCTestCase {
         </clip>
         """
         
-        let xmlDoc = try FoundationXMLFactory().makeDocument(xmlString: xmlString)
+        let xmlDoc = try PNXMLDefaultFactory().makeDocument(xmlString: xmlString)
         guard let clipElement = xmlDoc.rootElement() else {
             XCTFail("Failed to parse XML")
             return
@@ -353,7 +353,7 @@ final class FilterTests: XCTestCase {
         </clip>
         """
         
-        let xmlDoc = try FoundationXMLFactory().makeDocument(xmlString: xmlString)
+        let xmlDoc = try PNXMLDefaultFactory().makeDocument(xmlString: xmlString)
         guard let clipElement = xmlDoc.rootElement() else {
             XCTFail("Failed to parse XML")
             return
@@ -380,7 +380,7 @@ final class FilterTests: XCTestCase {
         </transition>
         """
         
-        let xmlDoc = try FoundationXMLFactory().makeDocument(xmlString: xmlString)
+        let xmlDoc = try PNXMLDefaultFactory().makeDocument(xmlString: xmlString)
         guard let rootElement = xmlDoc.rootElement() else {
             XCTFail("Failed to parse XML")
             return
@@ -404,7 +404,7 @@ final class FilterTests: XCTestCase {
         </transition>
         """
         
-        let xmlDoc = try FoundationXMLFactory().makeDocument(xmlString: xmlString)
+        let xmlDoc = try PNXMLDefaultFactory().makeDocument(xmlString: xmlString)
         guard let rootElement = xmlDoc.rootElement() else {
             XCTFail("Failed to parse XML")
             return

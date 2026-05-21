@@ -49,7 +49,7 @@ final class CodableTests: XCTestCase {
         // Create a simple root element
         let root = FinalCutPro.FCPXML.Root()
         root.element.addAttribute(name: "version", value: "1.9")
-        root.resources = FoundationXMLFactory().makeElement(name: "resources")
+        root.resources = PNXMLDefaultFactory().makeElement(name: "resources")
         
         // Encode to JSON
         let encoder = JSONEncoder()

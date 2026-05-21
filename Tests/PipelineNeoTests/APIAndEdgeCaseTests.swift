@@ -157,15 +157,15 @@ final class APIAndEdgeCaseTests: XCTestCase {
     // MARK: - HiddenClipMarker (1.13+, marker_item)
 
     func testHiddenClipMarkerModelAndAnnotationElements() {
-        let clip = FoundationXMLFactory().makeElement(name: "clip")
+        let clip = PNXMLDefaultFactory().makeElement(name: "clip")
         clip.addAttribute(name: "ref", value: "r1")
         clip.addAttribute(name: "offset", value: "0s")
         clip.addAttribute(name: "start", value: "0s")
         clip.addAttribute(name: "duration", value: "1s")
-        let video = FoundationXMLFactory().makeElement(name: "video")
+        let video = PNXMLDefaultFactory().makeElement(name: "video")
         video.addAttribute(name: "ref", value: "r1")
         clip.addChild(video)
-        let hiddenEl = FoundationXMLFactory().makeElement(name: "hidden-clip-marker")
+        let hiddenEl = PNXMLDefaultFactory().makeElement(name: "hidden-clip-marker")
         clip.addChild(hiddenEl)
         let marker = FinalCutPro.FCPXML.HiddenClipMarker(element: hiddenEl)
         XCTAssertNotNil(marker)
@@ -200,7 +200,7 @@ final class APIAndEdgeCaseTests: XCTestCase {
     }
 
     func testLiveDrawingFromElementAndAnyTimelineRoundTrip() {
-        let el = FoundationXMLFactory().makeElement(name: "live-drawing")
+        let el = PNXMLDefaultFactory().makeElement(name: "live-drawing")
         el.addAttribute(name: "name", value: "Draw")
         el.addAttribute(name: "duration", value: "3s")
         el.addAttribute(name: "role", value: "video")

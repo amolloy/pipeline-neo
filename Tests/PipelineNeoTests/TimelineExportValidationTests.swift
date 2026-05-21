@@ -594,14 +594,14 @@ final class TimelineExportValidationTests: XCTestCase {
     // MARK: - FCPXMLValidator (semantic)
 
     func testFCPXMLValidatorSuccessWithValidStructure() {
-        let root = FoundationXMLFactory().makeElement(name: "fcpxml")
+        let root = PNXMLDefaultFactory().makeElement(name: "fcpxml")
         root.addAttribute(name: "version", value: "1.14")
-        let resources = FoundationXMLFactory().makeElement(name: "resources")
-        let format = FoundationXMLFactory().makeElement(name: "format")
+        let resources = PNXMLDefaultFactory().makeElement(name: "resources")
+        let format = PNXMLDefaultFactory().makeElement(name: "format")
         format.addAttribute(name: "id", value: "r1")
         resources.addChild(format)
         root.addChild(resources)
-        let doc = FoundationXMLFactory().makeDocument()
+        let doc = PNXMLDefaultFactory().makeDocument()
         doc.setRootElement(root)
         let validator = FCPXMLValidator()
         let result = validator.validate(doc)
@@ -609,8 +609,8 @@ final class TimelineExportValidationTests: XCTestCase {
     }
 
     func testFCPXMLValidatorMissingRoot() {
-        let doc = FoundationXMLFactory().makeDocument()
-        doc.setRootElement(FoundationXMLFactory().makeElement(name: "notfcpxml"))
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setRootElement(PNXMLDefaultFactory().makeElement(name: "notfcpxml"))
         let validator = FCPXMLValidator()
         let result = validator.validate(doc)
         XCTAssertFalse(result.isValid)
@@ -618,23 +618,23 @@ final class TimelineExportValidationTests: XCTestCase {
     }
 
     func testFCPXMLValidatorUnresolvedRef() {
-        let root = FoundationXMLFactory().makeElement(name: "fcpxml")
+        let root = PNXMLDefaultFactory().makeElement(name: "fcpxml")
         root.addAttribute(name: "version", value: "1.14")
-        let resources = FoundationXMLFactory().makeElement(name: "resources")
+        let resources = PNXMLDefaultFactory().makeElement(name: "resources")
         root.addChild(resources)
-        let event = FoundationXMLFactory().makeElement(name: "event")
+        let event = PNXMLDefaultFactory().makeElement(name: "event")
         event.addAttribute(name: "name", value: "E1")
-        let project = FoundationXMLFactory().makeElement(name: "project")
-        let sequence = FoundationXMLFactory().makeElement(name: "sequence")
-        let spine = FoundationXMLFactory().makeElement(name: "spine")
-        let clip = FoundationXMLFactory().makeElement(name: "asset-clip")
+        let project = PNXMLDefaultFactory().makeElement(name: "project")
+        let sequence = PNXMLDefaultFactory().makeElement(name: "sequence")
+        let spine = PNXMLDefaultFactory().makeElement(name: "spine")
+        let clip = PNXMLDefaultFactory().makeElement(name: "asset-clip")
         clip.addAttribute(name: "ref", value: "r99")
         spine.addChild(clip)
         sequence.addChild(spine)
         project.addChild(sequence)
         event.addChild(project)
         root.addChild(event)
-        let doc = FoundationXMLFactory().makeDocument()
+        let doc = PNXMLDefaultFactory().makeDocument()
         doc.setRootElement(root)
         let validator = FCPXMLValidator()
         let result = validator.validate(doc)
@@ -645,7 +645,8 @@ final class TimelineExportValidationTests: XCTestCase {
     // MARK: - FCPXMLDTDValidator
 
     func testFCPXMLDTDValidatorReturnsResult() {
-        let doc = FoundationXMLDocument(resources: [], events: [], fcpxmlVersion: .default)
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setupAsFCPXML(resources: [], events: [], fcpxmlVersion: .default)
         let validator = FCPXMLDTDValidator()
         let result = validator.validate(doc, version: .default)
         // A well-formed document with resources + events should validate against the DTD.
@@ -659,7 +660,8 @@ final class TimelineExportValidationTests: XCTestCase {
         // 1.5 DTD requires (import-options?, resources?, library); the convenience init produces (resources?, events); use 1.6–1.14.
         let versionsToTest = FCPXMLVersion.allCases.filter { $0 != .v1_5 }
         for version in versionsToTest {
-            let doc = FoundationXMLDocument(resources: [], events: [], fcpxmlVersion: version)
+            let doc = PNXMLDefaultFactory().makeDocument()
+            doc.setupAsFCPXML(resources: [], events: [], fcpxmlVersion: version)
             let result = service.validateDocumentAgainstDTD(doc, version: version)
             XCTAssertTrue(
                 result.isValid,
@@ -667,26 +669,27 @@ final class TimelineExportValidationTests: XCTestCase {
             )
         }
         // Version 1.5 DTD requires (import-options?, resources?, library). Build minimal valid doc.
-        let doc1_5 = FoundationXMLFactory().makeDocument() as! FoundationXMLDocument
-        doc1_5.setRootElement(FoundationXMLFactory().makeElement(name: "fcpxml"))
+        let doc1_5 = PNXMLDefaultFactory().makeDocument()
+        doc1_5.setRootElement(PNXMLDefaultFactory().makeElement(name: "fcpxml"))
         doc1_5.fcpxmlVersion = "1.5"
-        doc1_5.rootElement()?.addChild(FoundationXMLFactory().makeElement(name: "resources"))
-        doc1_5.rootElement()?.addChild(FoundationXMLFactory().makeElement(name: "library"))
+        doc1_5.rootElement()?.addChild(PNXMLDefaultFactory().makeElement(name: "resources"))
+        doc1_5.rootElement()?.addChild(PNXMLDefaultFactory().makeElement(name: "library"))
         let result1_5 = service.validateDocumentAgainstDTD(doc1_5, version: .v1_5)
         XCTAssertTrue(result1_5.isValid, "Version 1.5 with library should validate. Errors: \(result1_5.detailedDescription)")
     }
 
     func testValidateDocumentAgainstDeclaredVersion_ValidDocument() {
         let service = FCPXMLService()
-        let doc = FoundationXMLDocument(resources: [], events: [], fcpxmlVersion: .v1_10)
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setupAsFCPXML(resources: [], events: [], fcpxmlVersion: .v1_10)
         let result = service.validateDocumentAgainstDeclaredVersion(doc)
         XCTAssertTrue(result.isValid, "Declared version 1.10 should validate. Errors: \(result.detailedDescription)")
     }
 
     func testValidateDocumentAgainstDeclaredVersion_MissingVersion() {
         let service = FCPXMLService()
-        let doc = FoundationXMLFactory().makeDocument()
-        doc.setRootElement(FoundationXMLFactory().makeElement(name: "fcpxml"))
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setRootElement(PNXMLDefaultFactory().makeElement(name: "fcpxml"))
         // No version attribute
         let result = service.validateDocumentAgainstDeclaredVersion(doc)
         XCTAssertFalse(result.isValid)
@@ -695,7 +698,8 @@ final class TimelineExportValidationTests: XCTestCase {
 
     func testValidateDocumentAgainstDeclaredVersion_UnsupportedVersion() {
         let service = FCPXMLService()
-        let doc = FoundationXMLDocument(resources: [], events: [], fcpxmlVersion: .v1_14)
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setupAsFCPXML(resources: [], events: [], fcpxmlVersion: .v1_14)
         doc.fcpxmlVersion = "99.99"
         let result = service.validateDocumentAgainstDeclaredVersion(doc)
         XCTAssertFalse(result.isValid)
@@ -706,10 +710,11 @@ final class TimelineExportValidationTests: XCTestCase {
 
     func testPerformValidation_ValidDocument() {
         let service = FCPXMLService()
-        let doc = FoundationXMLDocument(resources: [], events: [], fcpxmlVersion: .v1_10)
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setupAsFCPXML(resources: [], events: [], fcpxmlVersion: .v1_10)
         // Ensure resources element exists (semantic validator requires it)
         if doc.fcpxmlElement?.firstChildElement(named: "resources") == nil {
-            let resourcesEl = FoundationXMLFactory().makeElement(name: "resources")
+            let resourcesEl = PNXMLDefaultFactory().makeElement(name: "resources")
             doc.fcpxmlElement?.addChild(resourcesEl)
         }
         let report = service.performValidation(doc)
@@ -720,12 +725,13 @@ final class TimelineExportValidationTests: XCTestCase {
 
     func testPerformValidation_InvalidSemantic() {
         let service = FCPXMLService()
-        let doc = FoundationXMLDocument(resources: [], events: [], fcpxmlVersion: .v1_10)
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setupAsFCPXML(resources: [], events: [], fcpxmlVersion: .v1_10)
         if doc.fcpxmlElement?.firstChildElement(named: "resources") == nil {
-            doc.fcpxmlElement?.addChild(FoundationXMLFactory().makeElement(name: "resources"))
+            doc.fcpxmlElement?.addChild(PNXMLDefaultFactory().makeElement(name: "resources"))
         }
         let root = doc.fcpxmlElement!
-        let clip = FoundationXMLFactory().makeElement(name: "ref-clip")
+        let clip = PNXMLDefaultFactory().makeElement(name: "ref-clip")
         clip.addAttribute(name: "ref", value: "missing-resource")
         root.addChild(clip)
         let report = service.performValidation(doc)
@@ -736,8 +742,8 @@ final class TimelineExportValidationTests: XCTestCase {
 
     func testPerformValidation_InvalidDTD() {
         let service = FCPXMLService()
-        let doc = FoundationXMLFactory().makeDocument()
-        doc.setRootElement(FoundationXMLFactory().makeElement(name: "fcpxml"))
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setRootElement(PNXMLDefaultFactory().makeElement(name: "fcpxml"))
         // No version attribute -> DTD validation fails
         let report = service.performValidation(doc)
         XCTAssertFalse(report.isValid)

@@ -16,7 +16,7 @@ final class VersionConversionTests: XCTestCase, @unchecked Sendable {
 
     private var service: FCPXMLService!
     private var converter: FCPXMLVersionConverter!
-    private let factory = FoundationXMLFactory()
+    private let factory = PNXMLDefaultFactory()
 
     override func setUpWithError() throws {
         try super.setUpWithError()

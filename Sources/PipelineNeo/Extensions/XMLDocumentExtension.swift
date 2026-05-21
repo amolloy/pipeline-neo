@@ -8,8 +8,6 @@
 //	PNXMLDocument extensions for FCPXML document-level operations.
 //
 
-#if canImport(FoundationXML) || os(macOS)
-
 import Foundation
 import CoreMedia
 import SwiftExtensions
@@ -18,52 +16,74 @@ import SwiftExtensions
 import Logging
 #endif
 
-@available(macOS 12.0, *)
-extension FoundationXMLDocument {
+// MARK: - Constants and Keys
+
+/// Type used to define FCPXML document errors.
+///
+/// - DTDResourceNotFound: The DTD resource in the Pipeline framework was not found.
+/// - dtdResourceUnreadable: The DTD resource in the Pipeline framework was not readable.
+public enum PNXMLDocumentError: Error, Sendable {
+    case dtdResourceNotFound
+    case dtdResourceUnreadable
+}
+
+// Associated object keys (stable addresses, process-safe).
+private enum AssociatedKeys {
+    nonisolated(unsafe) static var resourceIDs: UInt8 = 0
+    nonisolated(unsafe) static var textStyleIDs: UInt8 = 0
+    nonisolated(unsafe) static var roles: UInt8 = 0
+}
+
+// MARK: - PNXMLDocument Extensions
+
+extension PNXMLDocument {
 
 	// MARK: - Initializing Document Objects
 
-	/// Initializes a new document using the contents of an existing FCPXML file.
-	///
-	/// - Parameter url: The URL to the FCPXML file.
-	/// - Throws: An error object that, on return, identifies any parsing errors and warnings or connection problems.
-	public convenience init(contentsOfFCPXML url: URL) throws {
-		try self.init(contentsOf: url, options: .fcpxmlDefaults)
-	}
+    /// Sets up a new document as FCPXML.
+    ///
+    /// - Parameters:
+    ///   - resources: Resources an array of PNXMLElement objects
+    ///   - events: Events as an array of PNXMLElement objects
+    ///   - fcpxmlVersion: The FCPXML version of the document to use.
+    public func setupAsFCPXML(resources: [any PNXMLElement], events: [any PNXMLElement], fcpxmlVersion: String) {
+        self.documentContentKind = .xml
+        self.characterEncoding = "UTF-8"
+        self.version = "1.0"
 
-	/// Initializes a new document as FCPXML.
-	///
-	/// - Parameters:
-	///   - resources: Resources an array of PNXMLElement objects
-	///   - events: Events as an array of PNXMLElement objects
-	///   - fcpxmlVersion: The FCPXML version of the document to use.
-	public convenience init(resources: [any PNXMLElement], events: [any PNXMLElement], fcpxmlVersion: String) {
-		self.init()
-		self.documentContentKind = .xml
-		self.characterEncoding = "UTF-8"
-		self.version = "1.0"
+        #if canImport(FoundationXML) || os(macOS)
+        // DTD only supported on Foundation backend
+        if let foundationDoc = self as? FoundationXMLDocument {
+            let dtd = FoundationXMLFactory().makeDTD()
+            dtd.name = "fcpxml"
+            foundationDoc.dtd = dtd
+            foundationDoc.isStandalone = false
+        }
+        #endif
 
-		let dtd = FoundationXMLFactory().makeDTD()
-		dtd.name = "fcpxml"
-		self.dtd = dtd
-		self.isStandalone = false
+        let root = PNXMLDefaultFactory().makeElement(name: "fcpxml")
+        self.setRootElement(root)
+        self.fcpxmlVersion = fcpxmlVersion
 
-		self.setRootElement(FoundationXMLFactory().makeElement(name: "fcpxml"))
-		self.fcpxmlVersion = fcpxmlVersion
+        // Ensure resources element exists
+        let resourcesEl = PNXMLDefaultFactory().makeElement(name: "resources")
+        root.addChild(resourcesEl)
+        for resource in resources {
+            resourcesEl.addChild(resource)
+        }
 
-		self.add(resourceElements: resources)
-		self.add(events: events)
-	}
+        // Ensure library exists if we have events, or just add an empty library to be valid
+        let libraryEl = PNXMLDefaultFactory().makeElement(name: "library")
+        root.addChild(libraryEl)
+        for event in events {
+            libraryEl.addChild(event)
+        }
+    }
 
-	/// Initializes a new document as FCPXML using a type-safe version.
-	///
-	/// - Parameters:
-	///   - resources: Resources as an array of PNXMLElement objects.
-	///   - events: Events as an array of PNXMLElement objects.
-	///   - fcpxmlVersion: The FCPXML version (e.g. `.default` or `.v1_14`).
-	public convenience init(resources: [any PNXMLElement], events: [any PNXMLElement], fcpxmlVersion: FCPXMLVersion) {
-		self.init(resources: resources, events: events, fcpxmlVersion: fcpxmlVersion.stringValue)
-	}
+    /// Sets up a new document as FCPXML using a type-safe version.
+    public func setupAsFCPXML(resources: [any PNXMLElement], events: [any PNXMLElement], fcpxmlVersion: FCPXMLVersion) {
+        self.setupAsFCPXML(resources: resources, events: events, fcpxmlVersion: fcpxmlVersion.stringValue)
+    }
 
 	// MARK: - FCPXML Document Properties
 
@@ -428,10 +448,11 @@ extension FoundationXMLDocument {
 	/// - Parameter version: The version number as a string (e.g. `"1.14"`).
 	/// - Throws: An error describing the reason for the XML being invalid or another error, such as not being able to read or set the associated DTD file.
 	public func validateFCPXMLAgainst(version: String) throws {
+        #if canImport(FoundationXML) || os(macOS)
 		do {
 			try self.setDTDToFCPXML(version: version)
 		} catch {
-			if !(error is FCPXMLDocumentError) {
+			if !(error is PNXMLDocumentError) {
 				debugLog("Error setting the DTD.")
 			}
 			self.dtd = nil
@@ -449,6 +470,9 @@ extension FoundationXMLDocument {
 
 		debugLog("The document conforms to the FCPXML v\(version) Document Type Definition.")
 		self.dtd = nil
+        #else
+        throw PNXMLError.dtdValidationUnavailable
+        #endif
 	}
 
 	/// Validates the FCPXML document against the specified version's DTD.
@@ -470,6 +494,7 @@ extension FoundationXMLDocument {
 		return withExtension ? "\(baseName).dtd" : baseName
 	}
 
+    #if canImport(FoundationXML) || os(macOS)
 	/// Sets the document's DTD to the specified FCPXML version number. The version number must match a DTD resource included in the bundle.
 	///
 	/// - Parameter version: The version number as a String.
@@ -478,6 +503,7 @@ extension FoundationXMLDocument {
 		let resourceName = self.fcpxmlDTDFilename(fromVersion: version, withExtension: false)
 		try self.setDTDToBundleResource(named: resourceName)
 	}
+    #endif
 
 	/// Returns the PipelineNeo resource bundle when it lives next to the running executable (e.g. a copied CLI) or next to the test bundle (e.g. swift test).
 	private static func _pipelineNeoBundleNextToExecutable() -> Bundle? {
@@ -545,10 +571,11 @@ extension FoundationXMLDocument {
 		return !hasBundle
 	}
 
+    #if canImport(FoundationXML) || os(macOS)
 	/// Sets the DTD to a specified bundle resource in this framework.
 	///
 	/// - Parameter name: The name of the resource as a String. Do not include the extension of the filename. It is assumed to be "dtd".
-	/// - Throws: An FCPXMLDocumentError or an error describing why the file cannot be read.
+	/// - Throws: An PNXMLDocumentError or an error describing why the file cannot be read.
 	private func setDTDToBundleResource(named name: String) throws {
 		let factory = FoundationXMLFactory()
 		var dtdURL: URL? = nil
@@ -601,7 +628,7 @@ extension FoundationXMLDocument {
 		}
 		guard let unwrappedURL = dtdURL else {
 			debugLog("Couldn't find the DTD file.")
-			throw FCPXMLDocumentError.dtdResourceNotFound
+			throw PNXMLDocumentError.dtdResourceNotFound
 		}
 
 		do {
@@ -623,6 +650,7 @@ extension FoundationXMLDocument {
 			return
 		}
 	}
+    #endif
 
 	// MARK: - XML Parsing Methods
 
@@ -658,41 +686,63 @@ extension FoundationXMLDocument {
 	// MARK: - Private Properties
 
 	// Since extensions cannot contain stored properties, the properties below are defined as Objective-C associated objects.
-
-	// Associated object keys (stable addresses, process-safe).
-	private enum AssociatedKeys {
-		nonisolated(unsafe) static var resourceIDs: UInt8 = 0
-		nonisolated(unsafe) static var textStyleIDs: UInt8 = 0
-		nonisolated(unsafe) static var roles: UInt8 = 0
-	}
+    // On non-Apple platforms or non-NSObject backends, we will use a global map if needed, but for now we'll keep
+    // the associated objects and guard them for platforms that support objc runtime.
 
 	// A stored property for all resource IDs in the FCPXML document.
 	private var fcpxResourceIDs: [Int] {
 		get {
-			objc_getAssociatedObject(self, &AssociatedKeys.resourceIDs) as? [Int] ?? []
+            #if canImport(ObjectiveC)
+            if let obj = self as? NSObject {
+                return objc_getAssociatedObject(obj, &AssociatedKeys.resourceIDs) as? [Int] ?? []
+            }
+            #endif
+            return []
 		}
 		set {
-			objc_setAssociatedObject(self, &AssociatedKeys.resourceIDs, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            #if canImport(ObjectiveC)
+            if let obj = self as? NSObject {
+                objc_setAssociatedObject(obj, &AssociatedKeys.resourceIDs, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+            #endif
 		}
 	}
 
 	// A stored property for all text style IDs in the FCPXML document.
 	private var fcpxTextStyleIDs: [Int] {
 		get {
-			objc_getAssociatedObject(self, &AssociatedKeys.textStyleIDs) as? [Int] ?? []
+            #if canImport(ObjectiveC)
+            if let obj = self as? NSObject {
+                return objc_getAssociatedObject(obj, &AssociatedKeys.textStyleIDs) as? [Int] ?? []
+            }
+            #endif
+            return []
 		}
 		set {
-			objc_setAssociatedObject(self, &AssociatedKeys.textStyleIDs, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            #if canImport(ObjectiveC)
+            if let obj = self as? NSObject {
+                objc_setAssociatedObject(obj, &AssociatedKeys.textStyleIDs, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+            #endif
 		}
 	}
 
 	// A stored property for all roles in the FCPXML document.
 	private var fcpxRoleAttributeValues: [String] {
 		get {
-			objc_getAssociatedObject(self, &AssociatedKeys.roles) as? [String] ?? []
+            #if canImport(ObjectiveC)
+            if let obj = self as? NSObject {
+                return objc_getAssociatedObject(obj, &AssociatedKeys.roles) as? [String] ?? []
+            }
+            #endif
+            return []
 		}
 		set {
-			objc_setAssociatedObject(self, &AssociatedKeys.roles, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            #if canImport(ObjectiveC)
+            if let obj = self as? NSObject {
+                objc_setAssociatedObject(obj, &AssociatedKeys.roles, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+            #endif
 		}
 	}
 
@@ -703,26 +753,15 @@ extension FoundationXMLDocument {
 
 	private func stringArrayToXMLElementArray(usingStringArray stringArray: [String]) -> [any PNXMLElement] {
 		stringArray.compactMap { stringItem in
-			try? FoundationXMLFactory().makeElement(xmlString: stringItem)
+			try? PNXMLDefaultFactory().makeElement(xmlString: stringItem)
 		}
 	}
 
-	// MARK: - Constants
-
-	/// Type used to define FCPXML document errors.
-	///
-	/// - DTDResourceNotFound: The DTD resource in the Pipeline framework was not found.
-	/// - dtdResourceUnreadable: The DTD resource in the Pipeline framework was not readable.
-	enum FCPXMLDocumentError: Error, Sendable {
-		case dtdResourceNotFound
-		case dtdResourceUnreadable
-	}
-
 #if canImport(Logging)
-  	private static let logger = Logger(label: "PipelineNeo.FoundationXMLDocument")
+  	private static var logger: Logger { Logger(label: "PipelineNeo.PNXMLDocument") }
 
   	private func debugLog(_ message: String) {
-		FoundationXMLDocument.logger.debug("\(message)")
+		Self.logger.debug("\(message)")
 	}
 #else
 	private func debugLog(_ message: String) {
@@ -730,5 +769,3 @@ extension FoundationXMLDocument {
 	}
 #endif
 }
-
-#endif

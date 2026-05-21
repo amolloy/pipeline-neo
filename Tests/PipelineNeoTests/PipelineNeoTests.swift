@@ -106,9 +106,9 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     
     func testFilterElements() {
         // Create test elements
-        let element1 = FoundationXMLFactory().makeElement(name: "asset")
-        let element2 = FoundationXMLFactory().makeElement(name: "sequence")
-        let element3 = FoundationXMLFactory().makeElement(name: "clip")
+        let element1 = PNXMLDefaultFactory().makeElement(name: "asset")
+        let element2 = PNXMLDefaultFactory().makeElement(name: "sequence")
+        let element3 = PNXMLDefaultFactory().makeElement(name: "clip")
         
         let elements = [element1, element2, element3]
         let types: [FCPXMLElementType] = [.assetResource, .sequence]
@@ -346,7 +346,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     func testAsyncModularUtilities() async {
         let document = await documentManager.createFCPXMLDocument(version: "1.10")
         // Add a resources element so semantic validation passes (FCPXMLValidator checks for it)
-        let resources = FoundationXMLFactory().makeElement(name: "resources")
+        let resources = PNXMLDefaultFactory().makeElement(name: "resources")
         document.rootElement()?.addChild(resources)
         
         let validation = await ModularUtilities.validateDocument(document)
@@ -355,9 +355,9 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     }
     
     func testAsyncElementFiltering() async {
-        let element1 = FoundationXMLFactory().makeElement(name: "asset")
-        let element2 = FoundationXMLFactory().makeElement(name: "sequence")
-        let element3 = FoundationXMLFactory().makeElement(name: "clip")
+        let element1 = PNXMLDefaultFactory().makeElement(name: "asset")
+        let element2 = PNXMLDefaultFactory().makeElement(name: "sequence")
+        let element3 = PNXMLDefaultFactory().makeElement(name: "clip")
         
         let elements = [element1, element2, element3]
         let types: [FCPXMLElementType] = [.assetResource, .sequence]
@@ -433,7 +433,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     /// measure { } for filter(elements:ofTypes:) and timecode conversion.
 
     func testPerformanceFilterElements() {
-        let elements = (0..<1000).map { _ in FoundationXMLFactory().makeElement(name: "asset") }
+        let elements = (0..<1000).map { _ in PNXMLDefaultFactory().makeElement(name: "asset") }
         let types: [FCPXMLElementType] = [.assetResource]
         
         measure {
@@ -723,7 +723,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
         ]
         
         let elements = elementTypes.map { type in
-            FoundationXMLFactory().makeElement(name: type.rawValue)
+            PNXMLDefaultFactory().makeElement(name: type.rawValue)
         }
         
         // Test filtering for each type individually
@@ -749,7 +749,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
             .locator, .metadata, .param, .liveDrawing, .filterVideo, .marker, .bookmark,
             .importOptions, .option, .adjustTransform, .syncSource, .mcSource
         ]
-        let elements = extendedTypes.map { FoundationXMLFactory().makeElement(name: $0.tagName) }
+        let elements = extendedTypes.map { PNXMLDefaultFactory().makeElement(name: $0.tagName) }
         for type in extendedTypes {
             let filtered = utility.filter(fcpxElements: elements, ofTypes: [type])
             XCTAssertEqual(filtered.count, 1, "Should filter to exactly 1 element of type: \(type)")
@@ -765,15 +765,15 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
             case .none:
                 return nil
             case .multicamResource:
-                let media = FoundationXMLFactory().makeElement(name: "media")
-                media.addChild(FoundationXMLFactory().makeElement(name: "multicam"))
+                let media = PNXMLDefaultFactory().makeElement(name: "media")
+                media.addChild(PNXMLDefaultFactory().makeElement(name: "multicam"))
                 return media
             case .compoundResource:
-                let media = FoundationXMLFactory().makeElement(name: "media")
-                media.addChild(FoundationXMLFactory().makeElement(name: "sequence"))
+                let media = PNXMLDefaultFactory().makeElement(name: "media")
+                media.addChild(PNXMLDefaultFactory().makeElement(name: "sequence"))
                 return media
             default:
-                return FoundationXMLFactory().makeElement(name: type.tagName)
+                return PNXMLDefaultFactory().makeElement(name: type.tagName)
             }
         }
         for type in FCPXMLElementType.allCases where type != .none {
@@ -804,7 +804,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     }
     
     func testXMLElementModularExtensionsWithComplexAttributes() {
-        let element = FoundationXMLFactory().makeElement(name: "test")
+        let element = PNXMLDefaultFactory().makeElement(name: "test")
         
         // Test multiple attributes
         let attributes = [
@@ -885,7 +885,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     
     func testPerformanceElementFilteringLargeDataset() {
         let elements = (0..<10000).map { index in
-            let element = FoundationXMLFactory().makeElement(name: "asset")
+            let element = PNXMLDefaultFactory().makeElement(name: "asset")
             element.setAttribute(name: "id", value: "asset\(index)", using: documentManager)
             return element
         }
@@ -990,8 +990,8 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     }
 
     func testModularUtilitiesValidateDocumentReturnsErrorsForInvalidDocument() {
-        let doc = FoundationXMLFactory().makeDocument()
-        doc.setRootElement(FoundationXMLFactory().makeElement(name: "wrongroot"))
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setRootElement(PNXMLDefaultFactory().makeElement(name: "wrongroot"))
         let result = ModularUtilities.validateDocument(doc)
         XCTAssertFalse(result.isValid)
         XCTAssertFalse(result.errors.isEmpty)
@@ -1043,9 +1043,9 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     }
 
     func testModularUtilitiesConvertTimecodes() async {
-        let c1 = FoundationXMLFactory().makeElement(name: "clip")
+        let c1 = PNXMLDefaultFactory().makeElement(name: "clip")
         c1.setAttribute(name: "id", value: "c1", using: documentManager)
-        let c2 = FoundationXMLFactory().makeElement(name: "clip")
+        let c2 = PNXMLDefaultFactory().makeElement(name: "clip")
         c2.setAttribute(name: "id", value: "c2", using: documentManager)
         let elements = [c1, c2]
         let timecodes = await ModularUtilities.convertTimecodes(for: elements, using: timecodeConverter, frameRate: .fps24)
@@ -1059,17 +1059,17 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     /// fcpxEventNames, add(events:); resource(matchingID:), remove(resourceAtIndex:); fcpxmlString, fcpxmlVersion; init(contentsOfFCPXML:).
 
     func testXMLDocumentExtensionFcpxEventNamesAndAddEvents() {
-        let document = documentManager.createFCPXMLDocument(version: "1.10") as! FoundationXMLDocument
+        let document = documentManager.createFCPXMLDocument(version: "1.10")
         guard let root = document.rootElement() else { XCTFail("No root"); return }
-        let resources = FoundationXMLFactory().makeElement(name: "resources")
+        let resources = PNXMLDefaultFactory().makeElement(name: "resources")
         root.addChild(resources)
-        let library = FoundationXMLFactory().makeElement(name: "library")
+        let library = PNXMLDefaultFactory().makeElement(name: "library")
         root.addChild(library)
 
         XCTAssertTrue(document.fcpxEventNames.isEmpty)
 
-        let event1 = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Event One")
-        let event2 = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Event Two")
+        let event1 = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Event One")
+        let event2 = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Event Two")
         document.add(events: [event1, event2])
 
         let names = document.fcpxEventNames
@@ -1079,7 +1079,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     }
 
     func testXMLDocumentExtensionResourceMatchingIDAndRemove() {
-        let document = documentManager.createFCPXMLDocument(version: "1.10") as! FoundationXMLDocument
+        let document = documentManager.createFCPXMLDocument(version: "1.10")
         let r1 = documentManager.createElement(name: "asset", attributes: ["id": "r1", "name": "Asset 1"])
         let r2 = documentManager.createElement(name: "asset", attributes: ["id": "r2", "name": "Asset 2"])
         document.addResource(r1, using: documentManager)
@@ -1103,7 +1103,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     }
 
     func testXMLDocumentExtensionFcpxmlStringAndVersion() {
-        let document = documentManager.createFCPXMLDocument(version: "1.14") as! FoundationXMLDocument
+        let document = documentManager.createFCPXMLDocument(version: "1.14")
         document.fcpxmlVersion = "1.14"
         let str = document.fcpxmlString
         XCTAssertFalse(str.isEmpty)
@@ -1122,7 +1122,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
         try validFCPXML.data(using: .utf8)!.write(to: tempURL)
         defer { try? FileManager.default.removeItem(at: tempURL) }
 
-        let document = try FoundationXMLDocument(contentsOfFCPXML: tempURL)
+        let document = try PNXMLDefaultFactory().makeDocument(contentsOf: tempURL, options: .fcpxmlDefaults)
         XCTAssertNotNil(document.rootElement())
         XCTAssertEqual(document.rootElement()?.name, "fcpxml")
     }
@@ -1131,39 +1131,39 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     /// fcpxType (asset, sequence, clip, locator, media+multicam/sequence); isFCPXResource, isFCPXStoryElement; fcpxEvent, eventClips(forResourceID:), addToEvent, removeFromEvent; fcpxDuration get/set; eventClips throws when not event.
 
     func testXMLElementExtensionFcpxTypeAndIsFCPX() {
-        let asset = FoundationXMLFactory().makeElement(name: "asset")
+        let asset = PNXMLDefaultFactory().makeElement(name: "asset")
         XCTAssertEqual(asset.fcpxType, .assetResource)
         XCTAssertTrue(asset.isFCPXResource)
 
-        let sequence = FoundationXMLFactory().makeElement(name: "sequence")
+        let sequence = PNXMLDefaultFactory().makeElement(name: "sequence")
         XCTAssertEqual(sequence.fcpxType, .sequence)
         XCTAssertFalse(sequence.isFCPXResource)
 
-        let clip = FoundationXMLFactory().makeElement(name: "clip")
+        let clip = PNXMLDefaultFactory().makeElement(name: "clip")
         XCTAssertEqual(clip.fcpxType, .clip)
         XCTAssertTrue(clip.isFCPXStoryElement)
 
-        let locator = FoundationXMLFactory().makeElement(name: "locator")
+        let locator = PNXMLDefaultFactory().makeElement(name: "locator")
         XCTAssertEqual(locator.fcpxType, .locator)
         XCTAssertTrue(locator.isFCPXResource)
     }
 
     func testXMLElementExtensionFcpxTypeMediaWithFirstChildMulticamOrSequence() {
-        let mediaMulticam = FoundationXMLFactory().makeElement(name: "media")
-        mediaMulticam.addChild(FoundationXMLFactory().makeElement(name: "multicam"))
+        let mediaMulticam = PNXMLDefaultFactory().makeElement(name: "media")
+        mediaMulticam.addChild(PNXMLDefaultFactory().makeElement(name: "multicam"))
         XCTAssertEqual(mediaMulticam.fcpxType, .multicamResource)
 
-        let mediaCompound = FoundationXMLFactory().makeElement(name: "media")
-        mediaCompound.addChild(FoundationXMLFactory().makeElement(name: "sequence"))
+        let mediaCompound = PNXMLDefaultFactory().makeElement(name: "media")
+        mediaCompound.addChild(PNXMLDefaultFactory().makeElement(name: "sequence"))
         XCTAssertEqual(mediaCompound.fcpxType, .compoundResource)
 
-        let mediaPlain = FoundationXMLFactory().makeElement(name: "media")
-        mediaPlain.addChild(FoundationXMLFactory().makeElement(name: "asset"))
+        let mediaPlain = PNXMLDefaultFactory().makeElement(name: "media")
+        mediaPlain.addChild(PNXMLDefaultFactory().makeElement(name: "asset"))
         XCTAssertEqual(mediaPlain.fcpxType, .mediaResource)
     }
 
     func testXMLElementExtensionFcpxEventAndEventClips() throws {
-        let event = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
+        let event = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
         XCTAssertEqual(event.fcpxType, .event)
         XCTAssertEqual(event.fcpxName, "Test Event")
 
@@ -1185,7 +1185,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     
     func testEventClips_SynchronizedClipWithSpine_MatchesNestedClips() throws {
         // Test the FIXME case: sync-clip containing a spine with nested clips
-        let event = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
+        let event = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
         
         // Create a resource to match
         let resource = documentManager.createElement(name: "asset", attributes: ["id": "r1", "name": "Test Asset"])
@@ -1217,7 +1217,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     
     func testEventClips_SynchronizedClipWithSpine_MultipleNestedClips() throws {
         // Test sync-clip with spine containing multiple clips, some with nested clips
-        let event = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
+        let event = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
         let resource = documentManager.createElement(name: "asset", attributes: ["id": "r1", "name": "Test Asset"])
         
         let syncClip = documentManager.createElement(name: "sync-clip", attributes: ["name": "Multi-Clip Sync"])
@@ -1250,7 +1250,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     
     func testEventClips_SynchronizedClipWithSpine_NoMatch() throws {
         // Test sync-clip with spine that doesn't contain the resource
-        let event = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
+        let event = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
         let resource = documentManager.createElement(name: "asset", attributes: ["id": "r1", "name": "Test Asset"])
         
         let syncClip = documentManager.createElement(name: "sync-clip", attributes: ["name": "No Match Sync"])
@@ -1270,7 +1270,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     
     func testEventClips_SynchronizedClipWithSpine_DeeplyNested() throws {
         // Test sync-clip with spine -> clip -> nested clip -> deeply nested clip
-        let event = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
+        let event = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
         let resource = documentManager.createElement(name: "asset", attributes: ["id": "r1", "name": "Test Asset"])
         
         let syncClip = documentManager.createElement(name: "sync-clip", attributes: ["name": "Deeply Nested Sync"])
@@ -1298,7 +1298,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     
     func testEventClips_CompoundClipWithSecondaryStoryline_MatchesClips() throws {
         // Test compound clip matching with secondary storylines
-        let event = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
+        let event = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
         let resource = documentManager.createElement(name: "asset", attributes: ["id": "r1", "name": "Test Asset"])
         
         // Create a compound clip resource
@@ -1341,7 +1341,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     
     func testEventClips_CompoundClipWithMultipleSecondaryStorylines_MatchesClips() throws {
         // Test compound clip with multiple secondary storylines
-        let event = FoundationXMLFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
+        let event = PNXMLDefaultFactory().makeElement(name: "").fcpxEvent(name: "Test Event")
         let resource = documentManager.createElement(name: "asset", attributes: ["id": "r1", "name": "Test Asset"])
         
         // Create compound clip structure manually for testing
@@ -1577,7 +1577,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     }
 
     func testXMLElementExtensionEventClipsThrowsWhenNotEvent() {
-        let notEvent = FoundationXMLFactory().makeElement(name: "sequence")
+        let notEvent = PNXMLDefaultFactory().makeElement(name: "sequence")
         do {
             _ = try notEvent.eventClips(forResourceID: "r1")
             XCTFail("Should throw when called on non-event")
@@ -1590,12 +1590,12 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     /// Filter media by first child (multicam → multicamResource, sequence → compoundResource). FCPXMLUtility.defaultForExtensions.
 
     func testParserFilterMulticamAndCompoundResources() {
-        let mediaMulticam = FoundationXMLFactory().makeElement(name: "media")
-        mediaMulticam.addChild(FoundationXMLFactory().makeElement(name: "multicam"))
-        let mediaCompound = FoundationXMLFactory().makeElement(name: "media")
-        mediaCompound.addChild(FoundationXMLFactory().makeElement(name: "sequence"))
-        let mediaPlain = FoundationXMLFactory().makeElement(name: "media")
-        mediaPlain.addChild(FoundationXMLFactory().makeElement(name: "format"))
+        let mediaMulticam = PNXMLDefaultFactory().makeElement(name: "media")
+        mediaMulticam.addChild(PNXMLDefaultFactory().makeElement(name: "multicam"))
+        let mediaCompound = PNXMLDefaultFactory().makeElement(name: "media")
+        mediaCompound.addChild(PNXMLDefaultFactory().makeElement(name: "sequence"))
+        let mediaPlain = PNXMLDefaultFactory().makeElement(name: "media")
+        mediaPlain.addChild(PNXMLDefaultFactory().makeElement(name: "format"))
 
         let elements = [mediaMulticam, mediaCompound, mediaPlain]
         let multicamOnly = utility.filter(fcpxElements: elements, ofTypes: [.multicamResource])
@@ -1613,7 +1613,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     func testFCPXMLUtilityDefaultForExtensions() {
         let defaultUtility = FCPXMLUtility.defaultForExtensions
         XCTAssertNotNil(defaultUtility)
-        let elements = [FoundationXMLFactory().makeElement(name: "asset"), FoundationXMLFactory().makeElement(name: "clip")]
+        let elements = [PNXMLDefaultFactory().makeElement(name: "asset"), PNXMLDefaultFactory().makeElement(name: "clip")]
         let filtered = defaultUtility.filter(fcpxElements: elements, ofTypes: [.assetResource])
         XCTAssertEqual(filtered.count, 1)
         XCTAssertEqual(filtered.first?.name, "asset")
@@ -1693,10 +1693,12 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     func testXMLDocumentInitWithFCPXMLVersion() {
         let resources: [any PNXMLElement] = []
         let events: [any PNXMLElement] = []
-        let doc = FoundationXMLDocument(resources: resources, events: events, fcpxmlVersion: .v1_14)
+        let doc = PNXMLDefaultFactory().makeDocument()
+        doc.setupAsFCPXML(resources: resources, events: events, fcpxmlVersion: .v1_14)
         XCTAssertNotNil(doc.rootElement())
         XCTAssertEqual(doc.fcpxmlVersion, "1.14")
-        let docDefault = FoundationXMLDocument(resources: resources, events: events, fcpxmlVersion: .default)
+        let docDefault = PNXMLDefaultFactory().makeDocument()
+        docDefault.setupAsFCPXML(resources: resources, events: events, fcpxmlVersion: .default)
         XCTAssertEqual(docDefault.fcpxmlVersion, FCPXMLVersion.default.stringValue)
     }
     
@@ -1842,7 +1844,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
         let doc = service.createFCPXMLDocument(version: "1.10")
         XCTAssertTrue(service.validateDocument(doc))
         
-        let emptyDoc = FoundationXMLFactory().makeDocument()
+        let emptyDoc = PNXMLDefaultFactory().makeDocument()
         XCTAssertFalse(service.validateDocument(emptyDoc))
     }
     
@@ -1864,7 +1866,7 @@ final class PipelineNeoTests: XCTestCase, @unchecked Sendable {
     }
     
     func testAddSafeAttributeHelper() {
-        let el = FoundationXMLFactory().makeElement(name: "test")
+        let el = PNXMLDefaultFactory().makeElement(name: "test")
         el.addSafeAttribute(name: "id", value: "abc")
         el.addSafeAttribute(name: "ref", value: "r1")
         XCTAssertEqual(el.attribute(forName: "id"), "abc")

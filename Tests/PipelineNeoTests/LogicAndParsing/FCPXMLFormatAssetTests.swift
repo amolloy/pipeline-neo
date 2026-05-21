@@ -16,7 +16,7 @@ import XCTest
 @available(macOS 12.0, *)
 final class FCPXMLFormatAssetTests: XCTestCase {
 
-    private let factory = FoundationXMLFactory()
+    private let factory = PNXMLDefaultFactory()
 
     // MARK: - Format heroEye (1.13+)
 
