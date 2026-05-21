@@ -12,7 +12,7 @@ import Foundation
 import CoreMedia
 import SwiftExtensions
 
-#if canImport(AppKit)
+#if os(macOS) && !targetEnvironment(macCatalyst)
 import AppKit
 #endif
 
@@ -242,7 +242,7 @@ extension PNXMLElement {
 	}
 	
 	
-	#if canImport(AppKit)
+#if os(macOS) && !targetEnvironment(macCatalyst)
 	/// Creates a new title to be used in a timeline.
 	/// - Note: The font, fontSize, fontFace, fontColor, strokeColor, strokeWidth, shadowColor, shadowDistance, shadowAngle, shadowBlurRadius, and alignment properties affect the text style only if the newTextStyle property is true.
 	///
